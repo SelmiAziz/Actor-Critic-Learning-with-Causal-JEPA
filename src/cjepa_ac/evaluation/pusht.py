@@ -73,7 +73,11 @@ class MeasuredPolicy:
         if callable(getattr(self.policy, "reset", None)):
             self.policy.reset()
 
-        model = self.policy.solver.model
+        model = getattr(self.policy, 'model', None)
+        if model is None:
+            model = getattr(getattr(self.policy, 'solver', None), 'model', None)
+        if model is None:
+            return
 
         for name in ("_init_cached_info", "_goal_cached_info"):
             if hasattr(model, name):
@@ -88,7 +92,7 @@ class MeasuredPolicy:
         decision = buffer is None or len(buffer) == 0
 
         if decision:
-            print("CEM planning...", flush=True)
+            print("Policy inference...", flush=True)
 
         self.sync()
         start = time.perf_counter()
@@ -102,7 +106,7 @@ class MeasuredPolicy:
 
         if decision:
             self.decisions.append(elapsed)
-            print(f"Planning completed: {elapsed:.1f} ms",
+            print(f"Inference completed: {elapsed:.1f} ms",
                   flush=True)
 
         return actions
