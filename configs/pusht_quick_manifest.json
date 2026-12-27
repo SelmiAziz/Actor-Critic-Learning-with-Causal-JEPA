@@ -1,0 +1,82 @@
+[
+  {
+    "url": "https://drive.google.com/uc?id=1MSrbz_0kGjvL0R3qm5t6NJhSQD_7Aw83",
+    "path": "pusht_expert_train/cache-b046a1bfefa13e87.arrow"
+  },
+  {
+    "url": "https://drive.google.com/uc?id=1Apq_HMIuMSam2p_F115alMFPS90u1zh4",
+    "path": "pusht_expert_train/data-00000-of-00001.arrow"
+  },
+  {
+    "url": "https://drive.google.com/uc?id=1dKZ9WBT1p6hqCEiMzgYxtL2l7RHpJxK4",
+    "path": "pusht_expert_train/dataset_info.json"
+  },
+  {
+    "url": "https://drive.google.com/uc?id=1pi9Qq-Z9Io5lfmWIyUk0KE51krcpsN7L",
+    "path": "pusht_expert_train/state.json"
+  },
+  {
+    "url": "https://drive.google.com/uc?id=1xgTUvZpO0MiuFk3fj7-lYAmf88yJEppO",
+    "path": "pusht_expert_train/videos/0_pixels.mp4"
+  },
+  {
+    "url": "https://drive.google.com/uc?id=1CScnC2SXn213RgpyVD_enEtKue1MoJ7E",
+    "path": "pusht_expert_train/videos/10000_pixels.mp4"
+  },
+  {
+    "url": "https://drive.google.com/uc?id=14Y-_m3C8-km5CkVdCCgeqc1MjLmTWlEo",
+    "path": "pusht_expert_train/videos/10001_pixels.mp4"
+  },
+  {
+    "url": "https://drive.google.com/uc?id=15q9OzhROGskcU2sGGdISL3btang6FFs5",
+    "path": "pusht_expert_train/videos/10002_pixels.mp4"
+  },
+  {
+    "url": "https://drive.google.com/uc?id=1oQiH8EISHbyvg4r_rhVAgQUzAOIdAkiR",
+    "path": "pusht_expert_train/videos/10003_pixels.mp4"
+  },
+  {
+    "url": "https://drive.google.com/uc?id=1jCYcGQQWV98L1QvQ0XzpE7e5UPptWPXS",
+    "path": "pusht_expert_train/videos/10004_pixels.mp4"
+  },
+  {
+    "url": "https://drive.google.com/uc?id=1nziWBRuP9Ybq0Vy8z_XLUqUN2-_RBF7j",
+    "path": "pusht_expert_train/videos/10005_pixels.mp4"
+  },
+  {
+    "url": "https://drive.google.com/uc?id=17zIkkH6ORjiMhcLRIVkUyB-rv-k4lYz8",
+    "path": "pusht_expert_train/videos/10006_pixels.mp4"
+  },
+  {
+    "url": "https://drive.google.com/uc?id=1YHezBh37rPlXvS0VoO8IQ7KCf60oR_1i",
+    "path": "pusht_expert_train/videos/10007_pixels.mp4"
+  },
+  {
+    "url": "https://drive.google.com/uc?id=1KisN7ys6pfyf2VUPqNT8UlEqU89UqygL",
+    "path": "pusht_expert_train/videos/10008_pixels.mp4"
+  },
+  {
+    "url": "https://drive.google.com/uc?id=1wLgwCU7p7x75ov-Ot8zSYGvveI5ncQHU",
+    "path": "pusht_expert_train/videos/10009_pixels.mp4"
+  },
+  {
+    "url": "https://drive.google.com/uc?id=17m7q3YjkOmJpcV42ubt-I8QL89lKRpEq",
+    "path": "pusht_expert_train/videos/1000_pixels.mp4"
+  },
+  {
+    "url": "https://drive.google.com/uc?id=1XtsFEb6Ca5L75l6kT3jxa8cpB2mAO9CR",
+    "path": "pusht_expert_train/videos/10010_pixels.mp4"
+  },
+  {
+    "url": "https://drive.google.com/uc?id=1ckw5jYpNctjqZb41l8BD6vP0LYkiYJMq",
+    "path": "pusht_expert_train/videos/10011_pixels.mp4"
+  },
+  {
+    "url": "https://drive.google.com/uc?id=13h7sHvGyg0gLnL0Do40PmfKgBrCEPLck",
+    "path": "pusht_expert_train/videos/10012_pixels.mp4"
+  },
+  {
+    "url": "https://drive.google.com/uc?id=1w9T-VEp6p_z5G6jMGRe-SlKQNHzNLDfN",
+    "path": "pusht_expert_train/videos/10013_pixels.mp4"
+  }
+]
