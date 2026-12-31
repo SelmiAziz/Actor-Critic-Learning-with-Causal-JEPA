@@ -16,7 +16,7 @@ from cjepa_ac.models.world_model import (
 )
 
 
-def read_split(root):
+def read_split(root, require_videos=True):
 
     if not (root / "state.json").exists():
         raise FileNotFoundError(
@@ -82,7 +82,7 @@ def read_split(root):
         flush=True,
     )
 
-    if missing:
+    if missing and require_videos:
         raise RuntimeError(
             f"Incomplete official dataset. "
             f"Missing {len(missing)} videos. "
@@ -136,6 +136,7 @@ def stage_split(
     output,
     split_data,
     cache_dir,
+    encoder=encode_video,
 ):
 
     raw, groups, steps, actions, proprio = split_data
@@ -161,7 +162,7 @@ def stage_split(
 
         if not path.exists():
 
-            slots = encode_video(
+            slots = encoder(
                 model=model,
                 path=(
                     source / "videos"
@@ -341,6 +342,7 @@ def main():
         action="store_true",
     )
 
+    parser.add_argument("--lance-dir", type=Path)
     args = parser.parse_args()
 
     root = Path(args.cache_dir)
@@ -353,10 +355,12 @@ def main():
 
     print("[1/4] Checking complete official datasets")
 
-    train = read_split(train_root)
+    train = read_split(
+        train_root, require_videos=args.lance_dir is None
+    )
     val = read_split(val_root)
 
-    if len(train[1]) < 1000 or len(val[1]) < 100:
+    if len(train[1]) != 18685 or len(val[1]) != 21:
         raise RuntimeError(
             "Dataset appears to be a reduced subset. "
             "Full experiment requires complete train/val data."
@@ -366,7 +370,10 @@ def main():
         "pusht_videosaur_1_epoch_30_object.ckpt"
     )
 
+    training_pixels = "original MP4" if args.lance_dir is None else "galilai-group/lewm-pusht Lance"
+
     signature_data = {
+        "training_pixels": training_pixels,
         "checkpoint_size": checkpoint.stat().st_size,
         "checkpoint_mtime": checkpoint.stat().st_mtime_ns,
         "train_fingerprint": train[0]._fingerprint,
@@ -438,6 +445,12 @@ def main():
         ),
     ])
 
+    train_encoder = encode_video
+
+    if args.lance_dir is not None:
+        from cjepa_ac.data.lance_pixels import LancePixels
+        train_encoder = LancePixels(args.lance_dir, train)
+
     print("[3/4] Extracting training slots")
 
     stats, train_meta = stage_split(
@@ -448,6 +461,7 @@ def main():
         output / "train",
         train,
         output / "encoded" / signature / "train",
+        encoder=train_encoder,
     )
 
     print("[4/4] Extracting validation slots")
@@ -470,6 +484,7 @@ def main():
         "signature": signature,
         "source": "official Push-T",
         "slots": "independently extracted",
+        "training_pixels": training_pixels,
         "train": train_meta,
         "val": val_meta,
     }, indent=2))
