@@ -91,6 +91,121 @@ def download_original(split, filename):
     raise FileNotFoundError(wanted)
 
 
+
+def download_lance():
+
+    from huggingface_hub import snapshot_download
+
+    target = CACHE / "pusht_full_data"
+
+    log("Preparing complete Push-T Lance dataset")
+
+    snapshot_download(
+        repo_id="galilai-group/lewm-pusht",
+        repo_type="dataset",
+        local_dir=str(target),
+        allow_patterns=["pusht_expert_train.lance/*"],
+        max_workers=4,
+    )
+
+    return target / "pusht_expert_train.lance"
+
+
+def recover_eval_videos(missing, lance_path):
+
+    import io
+    from PIL import Image
+    from torchcodec.decoders import VideoDecoder
+
+    from stage_uniform_slots import read_split
+    from cjepa_ac.data.lance_pixels import LancePixels
+
+    root = CACHE / "pusht_expert_train"
+
+    log("Verifying original trajectories against Lance dataset")
+
+    split = read_split(root, require_videos=False)
+
+    frames = LancePixels(lance_path, split)
+
+    videos = root / "videos"
+    videos.mkdir(parents=True, exist_ok=True)
+
+    report = CACHE / "uniform_eval_sources.json"
+
+    converted = set()
+
+    if report.exists():
+        converted.update(
+            json.loads(report.read_text())["converted_episodes"]
+        )
+
+    for episode in missing:
+
+        log(f"Recovering evaluation video: episode {episode}")
+
+        rows = frames.mapping[frames.groups[episode]]
+
+        pixels = frames.dataset.take(
+            rows.tolist(),
+            columns=["pixels"],
+        )["pixels"].to_pylist()
+
+        images = []
+
+        for value in pixels:
+
+            if isinstance(value, dict):
+                value = value["bytes"]
+
+            image = Image.open(io.BytesIO(value)).convert("RGB")
+
+            images.append(np.asarray(image, dtype=np.uint8))
+
+        array = np.stack(images)
+
+        height, width = array.shape[1:3]
+
+        target = videos / f"{episode}_pixels.mp4"
+        temporary = videos / f"{episode}_pixels.tmp.mp4"
+
+        subprocess.run(
+            [
+                "ffmpeg", "-y",
+                "-loglevel", "error",
+                "-f", "rawvideo",
+                "-pixel_format", "rgb24",
+                "-video_size", f"{width}x{height}",
+                "-framerate", "10",
+                "-i", "pipe:0",
+                "-c:v", "libx264rgb",
+                "-crf", "0",
+                "-preset", "fast",
+                str(temporary),
+            ],
+            input=array.tobytes(),
+            check=True,
+        )
+
+        decoder = VideoDecoder(str(temporary), device="cpu")
+
+        if len(decoder) != len(rows):
+            raise RuntimeError(f"Incorrect frame count: {episode}")
+
+        del decoder
+
+        temporary.replace(target)
+
+        converted.add(episode)
+
+        report.write_text(json.dumps({
+            "source": "galilai-group/lewm-pusht",
+            "converted_episodes": sorted(converted),
+        }, indent=2))
+
+        log(f"[OK] Episode {episode}: {len(rows)} frames recovered")
+
+
 def prepare_data():
 
     import datasets
@@ -124,12 +239,22 @@ def prepare_data():
     log(f"Training episodes: {len(train_ids)}")
     log(f"Validation episodes: {len(val_ids)}")
 
+
+    missing_eval = []
+
     for episode in range(49):
 
-        download_original(
-            "pusht_expert_train",
-            f"videos/{episode}_pixels.mp4",
-        )
+        try:
+
+            download_original(
+                "pusht_expert_train",
+                f"videos/{episode}_pixels.mp4",
+            )
+
+        except (FileNotFoundError, RuntimeError) as error:
+
+            log(f"Original video unavailable: {episode}: {error}")
+            missing_eval.append(episode)
 
     for episode in val_ids:
 
@@ -137,6 +262,16 @@ def prepare_data():
             "pusht_expert_val",
             f"videos/{episode}_pixels.mp4",
         )
+
+    lance_path = None
+
+    if missing_eval:
+
+        log(f"Missing evaluation videos: {len(missing_eval)}")
+
+        lance_path = download_lance()
+
+        recover_eval_videos(missing_eval, lance_path)
 
     videos = CACHE / "pusht_expert_train" / "videos"
 
@@ -146,29 +281,18 @@ def prepare_data():
         for ep in train_ids
     )
 
-    if complete:
+    if complete and not (
+        CACHE / "uniform_eval_sources.json"
+    ).exists():
 
         log("Using complete original MP4 dataset")
         return []
 
-    log("Downloading complete Galilai Push-T Lance dataset")
+    if lance_path is None:
+        lance_path = download_lance()
 
-    from huggingface_hub import snapshot_download
+    return ["--lance-dir", lance_path]
 
-    target = CACHE / "pusht_full_data"
-
-    snapshot_download(
-        repo_id="galilai-group/lewm-pusht",
-        repo_type="dataset",
-        local_dir=str(target),
-        allow_patterns=["pusht_expert_train.lance/*"],
-        max_workers=4,
-    )
-
-    return [
-        "--lance-dir",
-        target / "pusht_expert_train.lance",
-    ]
 
 
 def main():
